@@ -22,3 +22,12 @@ export interface LoginPayload {
   usernameOrEmail: string;
   password: string;
 }
+
+export interface UpdateProfilePayload {
+  userId: number;
+  fullName: string;
+  username: string;
+  email: string;
+  currentPassword: string;
+  newPassword: string | null;
+}

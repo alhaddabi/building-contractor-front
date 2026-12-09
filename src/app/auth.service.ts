@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { AuthResponse, LoginPayload, RegisterPayload, UserProfile } from './models';
+import {
+  AuthResponse,
+  LoginPayload,
+  RegisterPayload,
+  UpdateProfilePayload,
+  UserProfile,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -18,6 +24,12 @@ export class AuthService {
 
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/login`, payload).pipe(
+      tap((response) => this.saveUser(response.user)),
+    );
+  }
+
+  updateProfile(payload: UpdateProfilePayload): Observable<AuthResponse> {
+    return this.http.put<AuthResponse>(`${this.apiUrl}/profile`, payload).pipe(
       tap((response) => this.saveUser(response.user)),
     );
   }

@@ -8,7 +8,25 @@
     </a>
   </nav>
   <div class="mast-user">
-    <span>{{ user()?.fullName }}</span>
+    <a class="user-link" routerLink="/profile">{{ user()?.fullName }}</a>
+    <a
+      class="profile-icon"
+      routerLink="/profile"
+      routerLinkActive="is-active"
+      aria-label="Profile"
+      title="Profile"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path
+          d="M5 19.5c1.8-3.2 4.1-4.8 7-4.8s5.2 1.6 7 4.8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </a>
     <button type="button" class="ghost light" (click)="logout()">Log out</button>
   </div>
 </header>

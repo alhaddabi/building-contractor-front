@@ -1,0 +1,88 @@
+<div class="account-page">
+  <app-site-header />
+
+  <section class="account-hero">
+    <div>
+      <p class="eyebrow">Your account</p>
+      <h1>Profile</h1>
+      <p class="hint wide">
+        Update your name, username, or email, and change your password when you need a new one.
+      </p>
+    </div>
+    <a class="text-link back" routerLink="/home">Back to contractors</a>
+  </section>
+
+  <section class="account-panel">
+    <div class="account-summary">
+      <p class="kicker">Signed in as</p>
+      <h2>{{ user()?.fullName }}</h2>
+      <p class="meta">@{{ user()?.username }}</p>
+      <p class="meta">{{ user()?.email }}</p>
+    </div>
+
+    <form class="account-form" [formGroup]="form" (ngSubmit)="submit()">
+      <p class="sheet-no">Edit details</p>
+
+      @if (successMessage()) {
+        <p class="banner ok">{{ successMessage() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="banner error">{{ errorMessage() }}</p>
+      }
+
+      <div class="account-grid">
+        <div>
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" formControlName="fullName" autocomplete="name" />
+        </div>
+        <div>
+          <label for="username">Username</label>
+          <input id="username" type="text" formControlName="username" autocomplete="username" />
+        </div>
+        <div class="span-2">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email" />
+        </div>
+      </div>
+
+      <div class="account-divider">
+        <p class="kicker">Password</p>
+        <p class="hint">Leave the new password blank if you only want to update your details.</p>
+      </div>
+
+      <div class="account-grid">
+        <div class="span-2">
+          <label for="currentPassword">Current password</label>
+          <input
+            id="currentPassword"
+            type="password"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+          />
+        </div>
+        <div>
+          <label for="newPassword">New password</label>
+          <input
+            id="newPassword"
+            type="password"
+            formControlName="newPassword"
+            autocomplete="new-password"
+          />
+        </div>
+        <div>
+          <label for="confirmPassword">Confirm new password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+          />
+        </div>
+      </div>
+
+      <button class="primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Saving...' : 'Save changes' }}
+      </button>
+    </form>
+  </section>
+</div>
