@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PostService } from '../post.service';
 import { ShortlistService } from '../shortlist.service';
 import { SiteHeader } from '../site-header/site-header';
 
@@ -8,6 +9,13 @@ import { SiteHeader } from '../site-header/site-header';
   imports: [RouterLink, SiteHeader],
   templateUrl: './shortlist.html',
 })
-export class Shortlist {
+export class Shortlist implements OnInit {
+  private readonly postsApi = inject(PostService);
   readonly shortlist = inject(ShortlistService);
+
+  ngOnInit(): void {
+    this.postsApi.loadAll().subscribe({
+      next: (list) => this.shortlist.syncWith(list),
+    });
+  }
 }

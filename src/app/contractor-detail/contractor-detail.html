@@ -1,9 +1,26 @@
-<div class="directory">
+<div class="page-shell">
   <app-site-header />
 
-  @if (contractor(); as person) {
+  @if (missing()) {
+    <section class="welcome">
+      <h1>Contractor not found</h1>
+      <p class="hint">That post may have been removed by an admin.</p>
+      <a class="back" routerLink="/home">All contractors</a>
+    </section>
+  } @else if (contractor(); as person) {
     <section class="profile">
-      <img class="profile-banner" [src]="person.cover" [alt]="person.company" />
+      <button type="button" class="profile-banner-btn" (click)="onCoverClick()" aria-label="Open booking">
+        <img class="profile-banner" [src]="person.cover" [alt]="person.company" />
+        <span class="banner-hint">Click photo to book an appointment</span>
+      </button>
+
+      @if (showBookButton()) {
+        <div class="book-cta">
+          <button type="button" class="primary slim" (click)="openCalendar()">Book appointment</button>
+          <p class="hint">Pick a free date and time with {{ person.company }}.</p>
+        </div>
+      }
+
       <div class="profile-bar">
         <div>
           <p class="kicker">{{ person.trade }} · {{ person.city }}</p>
@@ -42,8 +59,89 @@
     </section>
   } @else {
     <section class="empty-panel">
-      <h1>This firm is not listed.</h1>
-      <a class="text-link" routerLink="/home">Back to contractors</a>
+      <h1>Loading contractor…</h1>
     </section>
+  }
+
+  @if (showCalendar()) {
+    <div class="confirm-backdrop" (click)="closeCalendar()" role="presentation"></div>
+    <div class="booking-dialog" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+      <div class="booking-head">
+        <div>
+          <p class="eyebrow">ArchBuild</p>
+          <h2 id="booking-title">Book appointment</h2>
+          <p class="hint">Choose a date, then a free time. Taken slots are blocked.</p>
+        </div>
+        <button type="button" class="ghost" (click)="closeCalendar()">Close</button>
+      </div>
+
+      @if (bookError()) {
+        <p class="banner error">{{ bookError() }}</p>
+      }
+      @if (bookSuccess()) {
+        <p class="banner ok">{{ bookSuccess() }}</p>
+      }
+
+      <div class="booking-layout">
+        <section class="calendar-panel">
+          <div class="calendar-nav">
+            <button type="button" class="ghost" (click)="prevMonth()" aria-label="Previous month">‹</button>
+            <strong>{{ monthLabel() }}</strong>
+            <button type="button" class="ghost" (click)="nextMonth()" aria-label="Next month">›</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div class="calendar-grid">
+            @for (day of calendarDays(); track $index) {
+              <button
+                type="button"
+                class="calendar-day"
+                [class.is-muted]="!day.inMonth"
+                [class.is-selected]="day.date === selectedDate()"
+                [disabled]="day.disabled"
+                (click)="selectDate(day)"
+              >
+                @if (day.inMonth) {
+                  {{ day.day }}
+                }
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="slots-panel">
+          <h3>Times for {{ selectedDate() || '—' }}</h3>
+          @if (loadingSlots()) {
+            <p class="hint">Loading slots…</p>
+          }
+          <div class="slot-grid">
+            @for (time of timeSlots; track time) {
+              <button
+                type="button"
+                class="slot"
+                [class.is-selected]="selectedTime() === time"
+                [class.is-taken]="isTimeTaken(time)"
+                [disabled]="isTimeTaken(time)"
+                (click)="selectTime(time)"
+              >
+                {{ time }}
+                @if (bookedTimes().includes(time)) {
+                  <small>Booked</small>
+                }
+              </button>
+            }
+          </div>
+          <button
+            type="button"
+            class="primary slim book-confirm"
+            [disabled]="booking() || !selectedDate() || !selectedTime()"
+            (click)="confirmBooking()"
+          >
+            {{ booking() ? 'Booking…' : 'Book' }}
+          </button>
+        </section>
+      </div>
+    </div>
   }
 </div>

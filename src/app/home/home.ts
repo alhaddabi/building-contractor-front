@@ -1,6 +1,9 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { CONTRACTORS, TRADES } from '../contractors.data';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../auth.service';
+import { TRADES } from '../contractors.data';
+import { Contractor } from '../models';
+import { PostService } from '../post.service';
 import { ShortlistService } from '../shortlist.service';
 import { SiteHeader } from '../site-header/site-header';
 
@@ -9,26 +12,36 @@ import { SiteHeader } from '../site-header/site-header';
   imports: [RouterLink, SiteHeader],
   templateUrl: './home.html',
 })
-export class Home {
+export class Home implements OnInit {
+  private readonly postsApi = inject(PostService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   readonly shortlist = inject(ShortlistService);
   readonly trades = TRADES;
-  readonly slides = CONTRACTORS;
+  readonly contractors = signal<Contractor[]>([]);
   readonly slide = signal(0);
   readonly trade = signal('All');
   readonly query = signal('');
-  readonly current = computed(() => this.slides[this.slide()]);
+  readonly loading = signal(true);
+  readonly loadError = signal('');
+  readonly showConfirm = signal(false);
+  readonly isAdmin = this.auth.isAdmin;
 
-  constructor() {
-    const timer = window.setInterval(() => {
-      this.slide.update((index) => (index + 1) % this.slides.length);
-    }, 5000);
-    inject(DestroyRef).onDestroy(() => window.clearInterval(timer));
-  }
+  readonly slides = computed(() => this.contractors());
+  readonly current = computed(() => {
+    const list = this.slides();
+    if (list.length === 0) {
+      return null;
+    }
+    return list[this.slide() % list.length];
+  });
 
   readonly visible = computed(() => {
     const trade = this.trade();
     const query = this.query().trim().toLowerCase();
-    return CONTRACTORS.filter((contractor) => trade === 'All' || contractor.trade === trade)
+    return this.contractors()
+      .filter((contractor) => trade === 'All' || contractor.trade === trade)
       .filter((contractor) => {
         if (!query) {
           return true;
@@ -44,7 +57,41 @@ export class Home {
       .sort((left, right) => right.rating - left.rating);
   });
 
+  ngOnInit(): void {
+    this.postsApi.loadAll().subscribe({
+      next: (list) => {
+        this.contractors.set(list);
+        this.shortlist.syncWith(list);
+        this.loading.set(false);
+        if (list.length === 0) {
+          return;
+        }
+        const timer = window.setInterval(() => {
+          this.slide.update((index) => (index + 1) % list.length);
+        }, 5000);
+        this.destroyRef.onDestroy(() => window.clearInterval(timer));
+      },
+      error: () => {
+        this.loading.set(false);
+        this.loadError.set('Could not load contractor posts. Is the backend running?');
+      },
+    });
+  }
+
   onSearch(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  openAddWorkConfirm(): void {
+    this.showConfirm.set(true);
+  }
+
+  closeConfirm(): void {
+    this.showConfirm.set(false);
+  }
+
+  confirmAddWork(): void {
+    this.showConfirm.set(false);
+    void this.router.navigateByUrl('/submit-work');
   }
 }

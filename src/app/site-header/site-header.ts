@@ -13,6 +13,7 @@ export class SiteHeader {
   private readonly router = inject(Router);
   readonly shortlist = inject(ShortlistService);
   readonly user = this.auth.currentUser;
+  readonly isAdmin = this.auth.isAdmin;
 
   logout(): void {
     this.auth.logout();

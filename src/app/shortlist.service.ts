@@ -1,16 +1,21 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { CONTRACTORS, Contractor } from './contractors.data';
+import { Contractor } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ShortlistService {
   private readonly storageKey = 'northline-shortlist';
   private readonly ids = signal<string[]>(this.read());
+  private readonly catalog = signal<Contractor[]>([]);
 
   readonly selected = computed(() =>
     this.ids()
-      .map((id) => CONTRACTORS.find((contractor) => contractor.id === id))
+      .map((id) => this.catalog().find((contractor) => contractor.id === id))
       .filter((contractor): contractor is Contractor => contractor !== undefined),
   );
+
+  syncWith(contractors: Contractor[]): void {
+    this.catalog.set(contractors);
+  }
 
   count(): number {
     return this.ids().length;

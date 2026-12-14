@@ -6,6 +6,12 @@
       Shortlist
       <span class="count">{{ shortlist.count() }}</span>
     </a>
+    @if (!isAdmin()) {
+      <a routerLink="/submit-work" routerLinkActive="is-active">Add work</a>
+    }
+    @if (isAdmin()) {
+      <a routerLink="/admin" routerLinkActive="is-active">Admin</a>
+    }
   </nav>
   <div class="mast-user">
     <a class="user-link" routerLink="/profile">{{ user()?.fullName }}</a>

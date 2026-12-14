@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import {
   AuthResponse,
@@ -17,6 +17,7 @@ export class AuthService {
   private readonly currentUserSignal = signal<UserProfile | null>(this.readStoredUser());
 
   readonly currentUser = this.currentUserSignal.asReadonly();
+  readonly isAdmin = computed(() => this.currentUserSignal()?.role === 'ADMIN');
 
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, payload);
@@ -43,9 +44,18 @@ export class AuthService {
     return this.currentUserSignal() !== null;
   }
 
+  adminHeaders(): Record<string, string> {
+    const user = this.currentUserSignal();
+    return user ? { 'X-User-Id': String(user.id) } : {};
+  }
+
   private saveUser(user: UserProfile): void {
-    sessionStorage.setItem(this.storageKey, JSON.stringify(user));
-    this.currentUserSignal.set(user);
+    const normalized: UserProfile = {
+      ...user,
+      role: user.role === 'ADMIN' ? 'ADMIN' : 'USER',
+    };
+    sessionStorage.setItem(this.storageKey, JSON.stringify(normalized));
+    this.currentUserSignal.set(normalized);
   }
 
   private readStoredUser(): UserProfile | null {
@@ -54,7 +64,11 @@ export class AuthService {
       return null;
     }
     try {
-      return JSON.parse(raw) as UserProfile;
+      const parsed = JSON.parse(raw) as UserProfile;
+      return {
+        ...parsed,
+        role: parsed.role === 'ADMIN' ? 'ADMIN' : 'USER',
+      };
     } catch {
       return null;
     }

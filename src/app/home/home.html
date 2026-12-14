@@ -1,6 +1,6 @@
 <div class="directory">
   <div class="stage" aria-hidden="true">
-    @for (contractor of slides; track contractor.id; let index = $index) {
+    @for (contractor of slides(); track contractor.id; let index = $index) {
       <img [src]="contractor.cover" alt="" [class.is-on]="slide() === index" />
     }
   </div>
@@ -23,9 +23,23 @@
         <li>Sohar</li>
         <li>Salalah</li>
       </ul>
+      @if (!isAdmin()) {
+        <button type="button" class="primary slim add-work-btn" (click)="openAddWorkConfirm()">
+          Add your work
+        </button>
+      }
     </div>
-    <p class="stage-caption">{{ current().company }} · {{ current().city }}</p>
+    @if (current(); as active) {
+      <p class="stage-caption">{{ active.company }} · {{ active.city }}</p>
+    }
   </section>
+
+  @if (loadError()) {
+    <p class="banner error admin-banner">{{ loadError() }}</p>
+  }
+  @if (loading()) {
+    <p class="empty">Loading contractors…</p>
+  }
 
   <section class="toolbar">
     <div class="chips">
@@ -44,9 +58,9 @@
     />
   </section>
 
-  @if (visible().length === 0) {
+  @if (!loading() && visible().length === 0) {
     <p class="empty">No firm matches that search.</p>
-  } @else {
+  } @else if (!loading()) {
     <section class="firm-grid">
       @for (contractor of visible(); track contractor.id) {
         <article class="firm">
@@ -72,5 +86,21 @@
         </article>
       }
     </section>
+  }
+
+  @if (showConfirm()) {
+    <div class="confirm-backdrop" (click)="closeConfirm()" role="presentation"></div>
+    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <p class="eyebrow">ArchBuild</p>
+      <h2 id="confirm-title">Add your work to ArchBuild?</h2>
+      <p class="hint">
+        You can submit your contractor firm for review. An admin must confirm it before the post is
+        published on the site.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="primary slim" (click)="confirmAddWork()">Yes, continue</button>
+        <button type="button" class="ghost" (click)="closeConfirm()">Cancel</button>
+      </div>
+    </div>
   }
 </div>

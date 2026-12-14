@@ -1,0 +1,117 @@
+<div class="submit-page">
+  <app-site-header />
+
+  <section class="submit-hero">
+    <div>
+      <p class="eyebrow">Share your work</p>
+      <h1>Add your firm to ArchBuild</h1>
+      <p class="hint wide">
+        Fill in your contractor details. After you submit, an admin will review the post before it
+        is published.
+      </p>
+    </div>
+    <a class="ghost light" routerLink="/home">Back to contractors</a>
+  </section>
+
+  <section class="submit-panel">
+    @if (errorMessage()) {
+      <p class="banner error">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="banner ok">{{ successMessage() }}</p>
+    }
+
+    <form class="admin-form submit-form" [formGroup]="form" (ngSubmit)="submit()">
+      <h2>Contractor details</h2>
+      <div class="form-grid">
+        <label>
+          Slug (url id)
+          <input formControlName="slug" placeholder="my-company-muscat" />
+        </label>
+        <label>
+          Contact name
+          <input formControlName="name" />
+        </label>
+        <label>
+          Company
+          <input formControlName="company" />
+        </label>
+        <label>
+          Trade
+          <select formControlName="trade">
+            @for (trade of trades; track trade) {
+              <option [value]="trade">{{ trade }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          City
+          <input formControlName="city" />
+        </label>
+        <label>
+          Phone
+          <input formControlName="phone" />
+        </label>
+        <label>
+          Email
+          <input type="email" formControlName="email" />
+        </label>
+        <label>
+          License
+          <input formControlName="license" placeholder="CR 1234567" />
+        </label>
+        <label>
+          Years of experience
+          <input type="number" formControlName="years" />
+        </label>
+        <label>
+          Rating
+          <input type="number" step="0.1" formControlName="rating" />
+        </label>
+        <label>
+          Reviews
+          <input type="number" formControlName="reviews" />
+        </label>
+        <label class="span-2">
+          Cover image URL
+          <input formControlName="cover" />
+        </label>
+        <label class="span-2">
+          About your firm
+          <textarea rows="4" formControlName="about"></textarea>
+        </label>
+      </div>
+
+      <h3 class="subhead">Featured past work</h3>
+      <div class="form-grid">
+        <label>
+          Project title
+          <input formControlName="workTitle" />
+        </label>
+        <label>
+          Year
+          <input type="number" formControlName="workYear" />
+        </label>
+        <label>
+          Place
+          <input formControlName="workPlace" />
+        </label>
+        <label class="span-2">
+          Summary
+          <input formControlName="workSummary" />
+        </label>
+        <label class="span-2">
+          Project image URL
+          <input formControlName="workImage" />
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary slim" [disabled]="submitting()">
+          {{ submitting() ? 'Sending…' : 'Submit for review' }}
+        </button>
+        <a class="ghost" routerLink="/home">Cancel</a>
+      </div>
+    </form>
+  </section>
+</div>
