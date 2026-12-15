@@ -59,7 +59,7 @@
 
   @if (!loading() && visible().length === 0) {
     <p class="empty">
-      @if (city()) {
+      @if (city() !== 'All') {
         No contractors found for {{ city() }}.
       } @else {
         No firm matches that search.

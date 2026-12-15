@@ -16,11 +16,11 @@ export class Home implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   readonly shortlist = inject(ShortlistService);
   readonly trades = TRADES;
-  readonly places = ['Muscat', 'Mutrah', 'Nizwa', 'Bahla', 'Sohar', 'Salalah'];
+  readonly places = ['All', 'Muscat', 'Mutrah', 'Nizwa', 'Bahla', 'Sohar', 'Salalah'];
   readonly contractors = signal<Contractor[]>([]);
   readonly slide = signal(0);
   readonly trade = signal('All');
-  readonly city = signal('');
+  readonly city = signal('All');
   readonly query = signal('');
   readonly loading = signal(true);
   readonly loadError = signal('');
@@ -36,11 +36,11 @@ export class Home implements OnInit {
 
   readonly visible = computed(() => {
     const trade = this.trade();
-    const city = this.city().trim().toLowerCase();
+    const city = this.city();
     const query = this.query().trim().toLowerCase();
     return this.contractors()
       .filter((contractor) => trade === 'All' || contractor.trade === trade)
-      .filter((contractor) => !city || this.matchesCity(contractor, city))
+      .filter((contractor) => city === 'All' || this.matchesCity(contractor, city.toLowerCase()))
       .filter((contractor) => {
         if (!query) {
           return true;
@@ -78,7 +78,7 @@ export class Home implements OnInit {
   }
 
   selectCity(place: string): void {
-    this.city.update((current) => (current === place ? '' : place));
+    this.city.set(place);
   }
 
   onSearch(event: Event): void {
