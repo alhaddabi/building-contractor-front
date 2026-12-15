@@ -23,11 +23,6 @@
         <li>Sohar</li>
         <li>Salalah</li>
       </ul>
-      @if (!isAdmin()) {
-        <button type="button" class="primary slim add-work-btn" (click)="openAddWorkConfirm()">
-          Add your work
-        </button>
-      }
     </div>
     @if (current(); as active) {
       <p class="stage-caption">{{ active.company }} · {{ active.city }}</p>
@@ -87,19 +82,4 @@
     </section>
   }
 
-  @if (showConfirm()) {
-    <div class="confirm-backdrop" (click)="closeConfirm()" role="presentation"></div>
-    <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <p class="eyebrow">ArchBuild</p>
-      <h2 id="confirm-title">Add your work to ArchBuild?</h2>
-      <p class="hint">
-        You can submit your contractor firm for review. An admin must confirm it before the post is
-        published on the site.
-      </p>
-      <div class="confirm-actions">
-        <button type="button" class="primary slim" (click)="confirmAddWork()">Yes, continue</button>
-        <button type="button" class="ghost" (click)="closeConfirm()">Cancel</button>
-      </div>
-    </div>
-  }
 </div>

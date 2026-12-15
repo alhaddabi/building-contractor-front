@@ -1,6 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { AuthService } from '../auth.service';
+import { RouterLink } from '@angular/router';
 import { TRADES } from '../contractors.data';
 import { Contractor } from '../models';
 import { PostService } from '../post.service';
@@ -14,8 +13,6 @@ import { SiteHeader } from '../site-header/site-header';
 })
 export class Home implements OnInit {
   private readonly postsApi = inject(PostService);
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly shortlist = inject(ShortlistService);
   readonly trades = TRADES;
@@ -25,8 +22,6 @@ export class Home implements OnInit {
   readonly query = signal('');
   readonly loading = signal(true);
   readonly loadError = signal('');
-  readonly showConfirm = signal(false);
-  readonly isAdmin = this.auth.isAdmin;
 
   readonly slides = computed(() => this.contractors());
   readonly current = computed(() => {
@@ -80,18 +75,5 @@ export class Home implements OnInit {
 
   onSearch(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
-  }
-
-  openAddWorkConfirm(): void {
-    this.showConfirm.set(true);
-  }
-
-  closeConfirm(): void {
-    this.showConfirm.set(false);
-  }
-
-  confirmAddWork(): void {
-    this.showConfirm.set(false);
-    void this.router.navigateByUrl('/submit-work');
   }
 }
