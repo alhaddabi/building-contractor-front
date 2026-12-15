@@ -112,17 +112,20 @@ export interface AdminUserPayload {
 export interface AppointmentBooking {
   id: number;
   postSlug: string;
+  companyName: string | null;
   userId: number;
   username: string;
   date: string;
-  time: string;
+  startTime: string;
+  endTime: string;
   createdAt: string;
 }
 
 export interface BookAppointmentPayload {
   postSlug: string;
   date: string;
-  time: string;
+  startTime: string;
+  endTime: string;
 }
 
 export function postToContractor(post: ContractorPost): Contractor {

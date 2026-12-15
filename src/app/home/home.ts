@@ -54,7 +54,7 @@ export class Home implements OnInit {
         );
       })
       .slice()
-      .sort((left, right) => right.rating - left.rating);
+      .sort((left, right) => left.company.localeCompare(right.company));
   });
 
   ngOnInit(): void {

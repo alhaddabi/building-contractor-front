@@ -690,6 +690,10 @@ input:focus {
 }
 
 .page-intro {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
   width: min(1120px, calc(100% - 64px));
   margin: 28px auto 8px;
 }
@@ -697,6 +701,38 @@ input:focus {
 .page-intro h1 {
   color: var(--ink);
   font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+.appointments-list {
+  width: min(1120px, calc(100% - 64px));
+  margin: 18px auto 48px;
+  display: grid;
+  gap: 14px;
+}
+
+.appointment-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1px solid #e4d9c8;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: var(--shadow);
+}
+
+.appointment-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+@media (max-width: 800px) {
+  .page-intro,
+  .appointment-card {
+    flex-direction: column;
+    align-items: start;
+  }
 }
 
 .page-shell .profile h1,
@@ -1790,46 +1826,98 @@ input:focus {
 }
 
 .slots-panel h3 {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   font-size: 1.05rem;
 }
 
-.slot-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.time-range-label {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.slot {
+.start-picked-row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: flex-start;
-  padding: 10px 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.start-picked-row .meta {
+  margin: 0;
+}
+
+.time-scroller {
+  height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
   border: 1px solid #d5cbb8;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: 14px;
+  background:
+    linear-gradient(#fffdf8, #fffdf8) padding-box,
+    linear-gradient(180deg, rgba(22, 51, 46, 0.08), transparent 18%, transparent 82%, rgba(22, 51, 46, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  -webkit-overflow-scrolling: touch;
+}
+
+.time-scroller-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid #efe6d8;
+  background: transparent;
   cursor: pointer;
   font: inherit;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  scroll-snap-align: center;
 }
 
-.slot.is-selected {
-  border-color: #16332e;
+.time-scroller-item:last-child {
+  border-bottom: 0;
+}
+
+.time-scroller-item:hover:not(:disabled) {
+  background: rgba(22, 51, 46, 0.06);
+}
+
+.time-scroller-item.is-selected {
   background: #16332e;
   color: #f6f1e7;
 }
 
-.slot.is-taken,
-.slot:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  text-decoration: line-through;
-  background: #f1ebe2;
+.time-scroller-item.is-in-range:not(.is-selected):not(.is-taken) {
+  background: rgba(22, 51, 46, 0.12);
 }
 
-.slot small {
-  font-size: 0.72rem;
+.time-scroller-item.is-taken,
+.time-scroller-item:disabled {
+  color: #9a9186;
+  background: #f3eee6;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.time-scroller-item small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-decoration: none;
+  text-transform: uppercase;
+}
+
+.selected-time-label {
+  margin: 10px 0 0;
 }
 
 .book-confirm {
@@ -1841,6 +1929,7 @@ input:focus {
   .booking-layout {
     grid-template-columns: 1fr;
   }
+
 }
 
 .confirm-dialog h2 {

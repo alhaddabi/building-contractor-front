@@ -24,4 +24,10 @@ export class AppointmentService {
       headers: this.auth.adminHeaders(),
     });
   }
+
+  mine(): Observable<AppointmentBooking[]> {
+    return this.http.get<AppointmentBooking[]>(`${this.apiUrl}/mine`, {
+      headers: this.auth.adminHeaders(),
+    });
+  }
 }

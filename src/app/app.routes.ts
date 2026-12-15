@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Admin } from './admin/admin';
+import { Appointments } from './appointments/appointments';
 import { adminGuard, authGuard, guestGuard } from './auth.guard';
 import { ContractorDetail } from './contractor-detail/contractor-detail';
 import { Home } from './home/home';
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'home', component: Home, canActivate: [authGuard] },
   { path: 'contractors/:id', component: ContractorDetail, canActivate: [authGuard] },
   { path: 'shortlist', component: Shortlist, canActivate: [authGuard] },
+  { path: 'appointments', component: Appointments, canActivate: [authGuard] },
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'submit-work', component: SubmitWork, canActivate: [authGuard] },
   { path: 'admin', component: Admin, canActivate: [adminGuard] },

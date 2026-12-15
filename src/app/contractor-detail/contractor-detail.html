@@ -26,8 +26,7 @@
           <p class="kicker">{{ person.trade }} · {{ person.city }}</p>
           <h1>{{ person.company }}</h1>
           <p class="meta">
-            {{ person.name }} · {{ person.years }} years · {{ person.license }} · {{ person.rating }} from
-            {{ person.reviews }} reviews
+            {{ person.name }} · {{ person.years }} years · {{ person.license }}
           </p>
         </div>
         <div class="profile-actions">
@@ -70,7 +69,7 @@
         <div>
           <p class="eyebrow">ArchBuild</p>
           <h2 id="booking-title">Book appointment</h2>
-          <p class="hint">Choose a date, then a free time. Taken slots are blocked.</p>
+          <p class="hint">Choose a date, then a start and end time. Overlapping bookings stay locked.</p>
         </div>
         <button type="button" class="ghost" (click)="closeCalendar()">Close</button>
       </div>
@@ -111,31 +110,71 @@
         </section>
 
         <section class="slots-panel">
-          <h3>Times for {{ selectedDate() || '—' }}</h3>
+          <h3>{{ startTime() ? 'Pick end time' : 'Pick start time' }}</h3>
+          <p class="hint">{{ selectedDate() || 'Pick a date first' }} · booked ranges stay locked</p>
           @if (loadingSlots()) {
             <p class="hint">Loading slots…</p>
           }
-          <div class="slot-grid">
-            @for (time of timeSlots; track time) {
-              <button
-                type="button"
-                class="slot"
-                [class.is-selected]="selectedTime() === time"
-                [class.is-taken]="isTimeTaken(time)"
-                [disabled]="isTimeTaken(time)"
-                (click)="selectTime(time)"
-              >
-                {{ time }}
-                @if (bookedTimes().includes(time)) {
-                  <small>Booked</small>
+
+          @if (!startTime()) {
+            <div class="time-range-column">
+              <p class="time-range-label">From</p>
+              <div class="time-scroller" role="listbox" aria-label="Start time">
+                @for (time of timeSlots; track time) {
+                  <button
+                    type="button"
+                    class="time-scroller-item"
+                    role="option"
+                    [attr.aria-selected]="false"
+                    [class.is-taken]="isStartTaken(time)"
+                    [disabled]="isStartTaken(time)"
+                    (click)="selectStart(time)"
+                  >
+                    <span>{{ time }}</span>
+                    @if (bookedTimes().includes(time)) {
+                      <small>Booked</small>
+                    }
+                  </button>
                 }
-              </button>
-            }
-          </div>
+              </div>
+            </div>
+          } @else {
+            <div class="start-picked-row">
+              <p class="meta">Start: <strong>{{ startTime() }}</strong></p>
+              <button type="button" class="ghost" (click)="clearStart()">Change start</button>
+            </div>
+            <div class="time-range-column">
+              <p class="time-range-label">To</p>
+              <div class="time-scroller" role="listbox" aria-label="End time">
+                @for (time of timeSlots; track time) {
+                  <button
+                    type="button"
+                    class="time-scroller-item"
+                    role="option"
+                    [attr.aria-selected]="endTime() === time"
+                    [class.is-selected]="endTime() === time"
+                    [class.is-taken]="isEndTaken(time)"
+                    [disabled]="isEndTaken(time)"
+                    (click)="selectEnd(time)"
+                  >
+                    <span>{{ time }}</span>
+                    @if (endTime() === time) {
+                      <small>End</small>
+                    } @else if (time <= startTime()) {
+                      <small>Too early</small>
+                    } @else if (bookedTimes().includes(time) || isEndTaken(time)) {
+                      <small>Blocked</small>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <p class="meta selected-time-label">{{ rangeLabel() }}</p>
           <button
             type="button"
             class="primary slim book-confirm"
-            [disabled]="booking() || !selectedDate() || !selectedTime()"
+            [disabled]="booking() || !selectedDate() || !startTime() || !endTime()"
             (click)="confirmBooking()"
           >
             {{ booking() ? 'Booking…' : 'Book' }}

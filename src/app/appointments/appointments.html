@@ -1,0 +1,43 @@
+<div class="page-shell">
+  <app-site-header />
+
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">Your schedule</p>
+      <h1>Appointments</h1>
+      <p class="hint wide">
+        Bookings under {{ user()?.fullName || user()?.username }}. Open a contractor to book a new
+        time.
+      </p>
+    </div>
+    <a class="ghost light" routerLink="/home">Browse contractors</a>
+  </section>
+
+  @if (errorMessage()) {
+    <p class="banner error admin-banner">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <section class="empty-panel">
+      <p>Loading your appointments…</p>
+    </section>
+  } @else if (items().length === 0) {
+    <section class="empty-panel">
+      <p>You have no booked appointments yet.</p>
+      <a class="text-link" routerLink="/home">Find a contractor</a>
+    </section>
+  } @else {
+    <section class="appointments-list">
+      @for (item of items(); track item.id) {
+        <article class="appointment-card">
+          <div>
+            <p class="eyebrow">{{ item.date }} · {{ formatTime(item.startTime) }} – {{ formatTime(item.endTime) }}</p>
+            <h2>{{ item.companyName || item.postSlug }}</h2>
+            <p class="meta">Booked as {{ item.username }}</p>
+          </div>
+          <a class="text-link" [routerLink]="['/contractors', item.postSlug]">Open profile</a>
+        </article>
+      }
+    </section>
+  }
+</div>

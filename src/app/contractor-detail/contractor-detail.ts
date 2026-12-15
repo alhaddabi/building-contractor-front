@@ -35,7 +35,8 @@ export class ContractorDetail implements OnInit {
   readonly showBookButton = signal(false);
   readonly showCalendar = signal(false);
   readonly selectedDate = signal('');
-  readonly selectedTime = signal('');
+  readonly startTime = signal('');
+  readonly endTime = signal('');
   readonly bookedTimes = signal<string[]>([]);
   readonly loadingSlots = signal(false);
   readonly booking = signal(false);
@@ -43,7 +44,7 @@ export class ContractorDetail implements OnInit {
   readonly bookSuccess = signal('');
   readonly viewMonth = signal(this.startOfMonth(new Date()));
 
-  readonly timeSlots = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
+  readonly timeSlots = this.buildTimeScroller();
 
   readonly monthLabel = computed(() => {
     const month = this.viewMonth();
@@ -51,6 +52,18 @@ export class ContractorDetail implements OnInit {
   });
 
   readonly calendarDays = computed(() => this.buildCalendar(this.viewMonth()));
+
+  readonly rangeLabel = computed(() => {
+    const from = this.startTime();
+    const to = this.endTime();
+    if (from && to) {
+      return `Selected: ${from} – ${to}`;
+    }
+    if (from) {
+      return `From ${from} · now pick an end time`;
+    }
+    return 'Scroll and pick a start, then an end';
+  });
 
   ngOnInit(): void {
     const slug = this.id();
@@ -73,7 +86,8 @@ export class ContractorDetail implements OnInit {
   openCalendar(): void {
     const today = this.formatDate(new Date());
     this.selectedDate.set(today);
-    this.selectedTime.set('');
+    this.startTime.set('');
+    this.endTime.set('');
     this.bookError.set('');
     this.bookSuccess.set('');
     this.showCalendar.set(true);
@@ -99,29 +113,65 @@ export class ContractorDetail implements OnInit {
       return;
     }
     this.selectedDate.set(day.date);
-    this.selectedTime.set('');
+    this.startTime.set('');
+    this.endTime.set('');
     this.bookError.set('');
     this.loadSlots(day.date);
   }
 
-  selectTime(time: string): void {
-    if (this.bookedTimes().includes(time) || this.isPastSlot(this.selectedDate(), time)) {
+  selectStart(time: string): void {
+    if (this.isStartTaken(time)) {
       return;
     }
-    this.selectedTime.set(time);
+    this.startTime.set(time);
+    this.endTime.set('');
     this.bookError.set('');
   }
 
-  isTimeTaken(time: string): boolean {
+  clearStart(): void {
+    this.startTime.set('');
+    this.endTime.set('');
+    this.bookError.set('');
+  }
+
+  selectEnd(time: string): void {
+    if (this.isEndTaken(time)) {
+      return;
+    }
+    this.endTime.set(time);
+    this.bookError.set('');
+  }
+
+  isStartTaken(time: string): boolean {
     return this.bookedTimes().includes(time) || this.isPastSlot(this.selectedDate(), time);
+  }
+
+  isEndTaken(time: string): boolean {
+    const from = this.startTime();
+    if (!from || time <= from) {
+      return true;
+    }
+    if (this.isPastSlot(this.selectedDate(), from)) {
+      return true;
+    }
+    return this.rangeOverlapsBooked(from, time);
   }
 
   confirmBooking(): void {
     const person = this.contractor();
     const date = this.selectedDate();
-    const time = this.selectedTime();
-    if (!person || !date || !time) {
-      this.bookError.set('Choose a date and a time first.');
+    const from = this.startTime();
+    const to = this.endTime();
+    if (!person || !date || !from || !to) {
+      this.bookError.set('Choose a date, start time, and end time.');
+      return;
+    }
+    if (to <= from) {
+      this.bookError.set('End time must be after the start time.');
+      return;
+    }
+    if (this.rangeOverlapsBooked(from, to)) {
+      this.bookError.set('That range overlaps a booked time. Pick different times.');
       return;
     }
 
@@ -133,13 +183,15 @@ export class ContractorDetail implements OnInit {
       .book({
         postSlug: person.id,
         date,
-        time: `${time}:00`,
+        startTime: this.toApiTime(from),
+        endTime: this.toApiTime(to),
       })
       .subscribe({
         next: () => {
           this.booking.set(false);
-          this.bookSuccess.set(`Booked for ${date} at ${time}.`);
-          this.selectedTime.set('');
+          this.bookSuccess.set(`Booked for ${date} from ${from} to ${to}.`);
+          this.startTime.set('');
+          this.endTime.set('');
           this.loadSlots(date);
         },
         error: (error: HttpErrorResponse) => {
@@ -167,6 +219,10 @@ export class ContractorDetail implements OnInit {
         this.bookError.set('Could not load booked times. Is the backend running?');
       },
     });
+  }
+
+  private rangeOverlapsBooked(from: string, to: string): boolean {
+    return this.bookedTimes().some((time) => time >= from && time < to);
   }
 
   private buildCalendar(month: Date): CalendarDay[] {
@@ -199,6 +255,19 @@ export class ContractorDetail implements OnInit {
     return cells;
   }
 
+  private buildTimeScroller(): string[] {
+    const slots: string[] = [];
+    for (let hour = 8; hour <= 20; hour++) {
+      for (const minute of [0, 15, 30, 45]) {
+        if (hour === 20 && minute > 0) {
+          break;
+        }
+        slots.push(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+      }
+    }
+    return slots;
+  }
+
   private startOfMonth(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), 1);
   }
@@ -208,6 +277,10 @@ export class ContractorDetail implements OnInit {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  private toApiTime(time: string): string {
+    return time.length === 5 ? `${time}:00` : time;
   }
 
   private isPastSlot(date: string, time: string): boolean {
