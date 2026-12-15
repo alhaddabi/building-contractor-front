@@ -26,6 +26,14 @@ export class PostService {
       .pipe(map(postToContractor));
   }
 
+  uploadImage(file: File): Observable<{ url: string }> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<{ url: string }>('http://localhost:8080/api/uploads', body, {
+      headers: this.auth.adminHeaders(),
+    });
+  }
+
   submit(payload: PostPayload): Observable<ContractorPost> {
     return this.http.post<ContractorPost>(`${this.apiUrl}/submit`, payload, {
       headers: this.auth.adminHeaders(),

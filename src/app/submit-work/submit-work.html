@@ -6,8 +6,7 @@
       <p class="eyebrow">Share your work</p>
       <h1>Add your firm to ArchBuild</h1>
       <p class="hint wide">
-        Fill in your contractor details. After you submit, an admin will review the post before it
-        is published.
+        Just the essentials. Upload a photo from your device, then an admin will review before publish.
       </p>
     </div>
     <a class="ghost light" routerLink="/home">Back to contractors</a>
@@ -22,19 +21,11 @@
     }
 
     <form class="admin-form submit-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h2>Contractor details</h2>
-      <div class="form-grid">
-        <label>
-          Slug (url id)
-          <input formControlName="slug" placeholder="my-company-muscat" />
-        </label>
-        <label>
-          Contact name
-          <input formControlName="name" />
-        </label>
+      <h2>Your firm</h2>
+      <div class="form-grid submit-simple-grid">
         <label>
           Company
-          <input formControlName="company" />
+          <input formControlName="company" placeholder="Company name" />
         </label>
         <label>
           Trade
@@ -46,55 +37,24 @@
         </label>
         <label>
           City
-          <input formControlName="city" />
+          <input formControlName="city" placeholder="Muscat" />
         </label>
         <label>
           Phone
-          <input formControlName="phone" />
+          <input formControlName="phone" placeholder="+968 …" />
         </label>
-        <label>
-          Email
-          <input type="email" formControlName="email" />
-        </label>
-        <label>
-          License
-          <input formControlName="license" placeholder="CR 1234567" />
-        </label>
-        <label>
-          Years of experience
-          <input type="number" formControlName="years" />
-        </label>
-        <label class="span-2">
-          Cover image URL
-          <input formControlName="cover" />
-        </label>
-        <label class="span-2">
-          About your firm
-          <textarea rows="4" formControlName="about"></textarea>
-        </label>
-      </div>
-
-      <h3 class="subhead">Featured past work</h3>
-      <div class="form-grid">
-        <label>
-          Project title
-          <input formControlName="workTitle" />
-        </label>
-        <label>
-          Year
-          <input type="number" formControlName="workYear" />
-        </label>
-        <label>
-          Place
-          <input formControlName="workPlace" />
-        </label>
-        <label class="span-2">
-          Summary
-          <input formControlName="workSummary" />
-        </label>
-        <label class="span-2">
-          Project image URL
-          <input formControlName="workImage" />
+        <label class="span-2 photo-field">
+          Cover photo
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            (change)="onPhotoSelected($event)"
+          />
+          @if (photoPreview()) {
+            <img class="photo-preview" [src]="photoPreview()!" alt="Selected cover preview" />
+          } @else {
+            <span class="hint">Choose a photo from this device</span>
+          }
         </label>
       </div>
 
