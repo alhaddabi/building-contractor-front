@@ -412,16 +412,27 @@ input:focus {
   gap: 8px;
   margin: 22px 0 0;
   padding: 0;
-  list-style: none;
 }
 
-.places li {
-  padding: 6px 10px;
+.place-chip {
+  padding: 6px 12px;
   border: 1px solid #e4d8c4;
   border-radius: 999px;
   background: rgba(255, 252, 247, 0.8);
   color: #5c4a32;
+  font: inherit;
   font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.place-chip:hover {
+  border-color: #16332e;
+}
+
+.place-chip.is-on {
+  border-color: #16332e;
+  background: #16332e;
+  color: #f6f1e7;
 }
 
 .hero-photo {
@@ -1061,10 +1072,20 @@ input:focus {
   margin-top: 10px;
 }
 
-.directory .places li {
+.directory .place-chip {
   border-color: rgba(246, 241, 231, 0.28);
   background: rgba(255, 252, 247, 0.14);
   color: #f6f1e7;
+}
+
+.directory .place-chip:hover {
+  border-color: #fffdf8;
+}
+
+.directory .place-chip.is-on {
+  border-color: #fffdf8;
+  background: #fffdf8;
+  color: #1c3d34;
 }
 
 .stage-caption {

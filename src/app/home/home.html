@@ -15,14 +15,18 @@
         Compare Omani firms, open their villas, forts, and majlis, and keep a shortlist of the ones
         you want to call.
       </p>
-      <ul class="places">
-        <li>Muscat</li>
-        <li>Mutrah</li>
-        <li>Nizwa</li>
-        <li>Bahla</li>
-        <li>Sohar</li>
-        <li>Salalah</li>
-      </ul>
+      <div class="places" role="group" aria-label="Filter by city">
+        @for (place of places; track place) {
+          <button
+            type="button"
+            class="place-chip"
+            [class.is-on]="city() === place"
+            (click)="selectCity(place)"
+          >
+            {{ place }}
+          </button>
+        }
+      </div>
     </div>
     @if (current(); as active) {
       <p class="stage-caption">{{ active.company }} · {{ active.city }}</p>
@@ -54,7 +58,13 @@
   </section>
 
   @if (!loading() && visible().length === 0) {
-    <p class="empty">No firm matches that search.</p>
+    <p class="empty">
+      @if (city()) {
+        No contractors found for {{ city() }}.
+      } @else {
+        No firm matches that search.
+      }
+    </p>
   } @else if (!loading()) {
     <section class="firm-grid">
       @for (contractor of visible(); track contractor.id) {
